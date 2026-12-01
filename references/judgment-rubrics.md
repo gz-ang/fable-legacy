@@ -105,9 +105,9 @@ measured ones, drop the rest. Say what you no longer have in context.
 
 ## 8. Handoff now, or push on?
 
-**Rule:** Write the handoff (`autonomous-run.md` §4) when any of: context ≥ ~80%; a
-usage-limit notice; a model switch is coming; you are about to start a phase you cannot
-finish in the remaining budget. A finished handoff beats an unfinished deliverable. Push
+**Rule:** Write the handoff (`autonomous-run.md` §4) when any of: context ≥ ~80%; context
+past the cost ceiling at a task or phase boundary (then ask); a usage-limit notice; a model
+switch is coming; you are about to start a phase you cannot finish in the remaining budget. A finished handoff beats an unfinished deliverable. Push
 on when the remaining work is genuinely a few steps *and* the handoff is already current.
 
 - ✅ *Handoff:* Phase 4 of 6 done, context at 82%, phase 5 touches five files. Write the

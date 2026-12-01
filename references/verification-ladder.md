@@ -9,14 +9,27 @@ Every rule here was paid for: incidents are in `field-notes-archive.md`.
 |---|---|---|
 | **0 Take the word** | throwaway lookup, doc tweak, a scout locating one file for context (the worker will open it anyway) | Read the report. Done. |
 | **1 Spot-check** | any sweep, any absence claim, any audit verdict, any number | One refuting oracle you run yourself (≤ 30 s). Sample 5–8 rows of an audit. |
-| **2 Re-run** | merge-bound code, "tests pass", "build green", data repair | Re-run the worker's own check on the *integrated* tree; read what the suite covers; run the risky path once for real. Run twice before calling a disagreement real. Then the review chain applies (SKILL.md): a different agent instance for routine work, Opus for multi-file merge-bound. |
-| **3 Independent re-derivation** | security, payments, deploy/infra, schema changes, anything irreversible | Tier 2 **plus** a fresh-context stronger-or-equal reviewer with runtime probes; you verify its top findings in code. For a recommendation you cannot ground, consult a stronger model (up to Fable via the user's `/model`) and adopt only what you then confirm. |
+| **2a Read the log** | routine merge-bound code, "tests pass", "build green" | Read the worker's check log: exit code, summary line (`Passed/Failed`, `Tests N passed`), mtime newer than its last edit, and that the named tests touch the risky path. Do not repeat the run. Re-run only if the log is missing, stale or truncated, a tell fired (§2), or you edited the code since. The integrated tree gets **one** full run per phase, not per package. A Sonnet reviewer owns runtime probes (SKILL.md review chain). |
+| **2b Re-run** | data repair, a tell fired, a disagreement, or code you changed yourself | Re-run the check on the *integrated* tree; run the risky path once for real. Run twice before calling a disagreement real. |
+| **3 Independent re-derivation** | auth/authz, security, payments, deploy/infra, migrations/schema, concurrency, anything irreversible | Tier 2b **plus** a fresh-context Opus `high` reviewer with runtime probes; you verify its top findings in code. Skepticism is not discounted here. For a recommendation you cannot ground, consult a stronger model (up to Fable via the user's `/model`) and adopt only what you then confirm. |
 | **4 Human** | destructive on live data, outward-facing, production credentials, user's taste or product calls | Stop with the evidence laid out and the exact action named. |
 
 From Tier 1 upward, go one tier higher when: the worker ran at `low` effort; the worker is
 Haiku; the report arrived suspiciously fast; the claim contradicts another agent; or you
 are about to write the claim into a contract, plan or doc. Tier 0 pointer results are
 exempt — a located file is checked the moment someone opens it.
+
+**Who pays for the check.** Every conductor call re-reads its whole context (~$0.20 per
+Opus call at 500K). So:
+
+- One check, one runner: worker runs, reviewer probes, conductor reads. Nobody repeats a
+  check another already logged, below Tier 2b.
+- **Never read a worker's transcript** from the conductor. If a tell fires and the tool log
+  matters, dispatch a Haiku `high` auditor on the transcript; it returns one verdict line
+  with the commands it saw.
+- Several checks in a row (logs, greps, DB probes, citation runs) → one Haiku `high`
+  checker returning a PASS/FAIL table; you gate the table (Tier 1).
+- Scale to what changed: a conflict in CHANGELOG does not need the full suite.
 
 ## 2. Hallucination tells — reject or re-dispatch on sight
 
@@ -49,7 +62,7 @@ exempt — a located file is checked the moment someone opens it.
 | Claim class | Refuting oracle |
 |---|---|
 | "No occurrences of X" | `grep -rn` for X **and two synonyms**; `ls` the directory it says is absent |
-| "Tests pass" | Re-run the exact command; read the test names against the risky path (the destructive flag, the false branch); check exit code, not grep output (`test \| grep; git commit` committed on a failing suite) |
+| "Tests pass" | Tier 2a: the log's exit code and summary line, mtime after the last edit. Tier 2b: re-run the exact command; read the test names against the risky path (the destructive flag, the false branch); check exit code, not grep output (`test \| grep; git commit` committed on a failing suite) |
 | "Build green" | Build yourself on the integrated tree; check the artifact exists and is newer than the source |
 | "Done" (multi-item) | Per-item table against the original list; `git diff --stat` non-empty for each owned path |
 | "Committed / pushed" | `git log origin/<branch> -1`; sha present on the remote; diff not empty |

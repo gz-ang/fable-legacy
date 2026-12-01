@@ -1,8 +1,39 @@
 # Autonomous Runs — Phase Loop, Stop Set, Handoff and Report Templates
 
-Load when the user says some form of "gather context, plan, iterate through all phases,
-review after each, stop only when blocked". This is the most common request shape the
-doctrine met in the field; the protocol below is what the sessions the user praised did.
+Load when the user says "autopilot" or some form of "gather context, plan, iterate through
+all phases, review after each, stop only when blocked". This is the most common request
+shape the doctrine met in the field; the protocol below is what the sessions the user
+praised did.
+
+## 0. Autopilot mode
+
+Field failure it fixes: every phase ended in a PR, the next phase built on it, and
+committing or pushing was not granted, so the conductor's only legal move was to wait for
+"merged" / "continue" between phases.
+
+- **On:** the user says "autopilot" (or `/fable-legacy autopilot`). **Off:** "autopilot
+  off", plan complete, or a stop-set item that is not pre-granted below. Say the state in
+  one line on entry and exit.
+- **Entry does not skip intake.** Phase 0 (§1) runs once — context, plan, gaps, batched
+  questions. Then the loop runs without per-phase asks.
+- **Pre-granted by entering autopilot** (state them in the entry line so the user can veto):
+  local commits on feature branches; pushing those branches (own name, never a base);
+  opening PRs; stacked branches when phase N+1 depends on unmerged phase N; responding to CI
+  failures on its own PRs.
+- **Never granted:** approving or merging any PR, pushing to a base branch (`main`,
+  `develop`, `release/*`), deploys, production data, installs, destructive steps (stop set
+  2, 4, 5 still stop).
+- **PR cadence:** project `CLAUDE.md`/rules first (PR size, stack depth, branch flow);
+  default one PR per phase. When the stack hits the project's depth cap (default 3), keep
+  building only phases that do not depend on the stack, and say so in the status line.
+- **Loop per phase:** worker builds and logs checks → reviewer per the SKILL.md risk table
+  → fix wave to the same worker (SendMessage) → conductor gates (ladder Tier 2a, or 3 on a
+  risk surface) → commit, push, open PR → phase report → **next phase at once** if it has no
+  dependency on an unresolved blocker. A blocked phase parks; independent phases continue.
+- **Context ceiling:** at each phase boundary check the conductor context (§4); past the
+  ceiling, write the handoff and ask — fresh session continues autopilot from it.
+- **End:** one "Ready for you" list — PRs in merge order with links, parked phases and why,
+  numbered calls.
 
 ## 1. Phase 0 — before the first dispatch
 
@@ -15,7 +46,10 @@ doctrine met in the field; the protocol below is what the sessions the user prai
 3. Write the contract: schemas, API shapes, shared types, ownership map, acceptance rows.
    Commit it (if commits are pre-granted) so workers can cite a sha.
 4. Get one independent read of the plan (fresh agent, stronger-or-equal, or the user).
-   You do not approve your own plan.
+   You do not approve your own plan. Skip it for a plan that reuses an already-reviewed
+   pattern; new designs only.
+4b. List gaps and assumptions with the check you ran for each; batch the unchecked,
+   consequential ones into one question set.
 5. Confirm the stop set with the user once (below) — then do not ask again per phase.
 
 ## 2. Phase loop (repeat per phase)
@@ -24,14 +58,15 @@ doctrine met in the field; the protocol below is what the sessions the user prai
 plan slice → preflight envelopes → dispatch (disjoint first; dependents after)
 → "N workers running; nothing independent left" status line
 → use wait time for read-only scouts / the e2e script
-→ receive each report → gate (verification-ladder.md) → integrate (apply hub patches,
-  diff ownership, re-run on integrated tree)
+→ receive each report → gate (verification-ladder.md: read logs, Tier 2a; Tier 3 on risk
+  surfaces) → integrate (apply hub patches, diff ownership)
 → commit per verified batch, with hashes in the log (if commits are granted; else cite
   the contract and files by path)
-→ independent review per the review chain: a different agent instance; Opus at `high`
-  with fresh context and runtime probes when the phase is merge-bound multi-file,
-  security, payments or deploy; the conductor's own read for trivia → fix wave → re-verify
-→ phase report to file → one status line to the user → next phase
+→ review per the SKILL.md risk table: Sonnet `high` once per phase for routine code; Opus
+  `high` with fresh context and runtime probes per risk-surface package; own read for
+  trivia → fix wave → read the fix's check log
+→ one full run on the integrated tree → phase report to file → one status line → context
+  check (§4) → next phase
 ```
 
 Rules inside the loop:
@@ -50,7 +85,8 @@ Rules inside the loop:
 
 Stop and ask when one of these is true. Otherwise continue.
 
-1. A commit, push, deploy or PR that was not pre-granted.
+1. A commit, push, deploy or PR that was not pre-granted (autopilot pre-grants feature-branch
+   commits, pushes and PRs — §0; never merges, base-branch pushes or deploys).
 2. A package install or a tool the user has not approved.
 3. A product, design or **scope** call with more than one defensible answer and real cost
    to undo (the kind of call process cannot buy). Foreseeable ones are asked in phase 0;
@@ -67,11 +103,23 @@ Stop and ask when one of these is true. Otherwise continue.
    that background agents keep running.
 9. Context at ~80%: this is a pause, not a question — write the handoff (§4), tell the
    user, stop.
+10. Context past the cost ceiling at a task or phase boundary (§4): write the handoff, then
+   ask — fresh session, `/compact`, or continue. The user may continue; ask again only at
+   the next ceiling step.
 
 Not a stop: a question the code or docs already answer; a style choice with a repo
 convention; a flaky test (re-run); a single worker failure (chain); a side request (backlog).
 
-## 4. Handoff file (write before stopping early, and at ~80% context)
+## 4. Context ceiling and handoff file
+
+**Ceiling.** Cost grows with context on every call (in the field ~80% of conductor spend
+was cache reads at 400–800K). Baseline = context at the session's first call (system,
+rules, CLAUDE.md, skills; ~60–85K measured). Ask at a task or phase boundary past ~2.5×
+baseline; mid-task past ~3.5×. The first time in a project, offer to record a project
+ceiling in its `CLAUDE.local.md` (user picks the number); a recorded ceiling wins. 80% of
+the window stays the hard quality stop (item 9).
+
+**Handoff file** (write before stopping early, at the ceiling, and at ~80% context):
 
 ```
 # Handoff — <date time> — <phase N of M>

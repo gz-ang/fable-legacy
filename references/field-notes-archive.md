@@ -232,3 +232,40 @@ stripped. Distilled into: SKILL.md v2 throughout; `verification-ladder.md`;
   worked was a sharper Sonnet brief. Haiku did run as `claude -p --model haiku` probes
   (image token cost measured for ~$0.07).
 - Model aliases resolve at run time: Opus 5 became 5.5 mid-run; proven from init events.
+
+## Batch 3 — 2026-11-26 → 2026-12-01 (mined 2026-12-02)
+
+One web-revamp project, 11 sessions, Opus 5.5 conductor; plus 6 intake prompts from a
+second project. Costs are transcript usage × list price (`measured`), not billing.
+
+### Conductor cost
+- Conductor share of session cost 57–74% in the three delegation-heavy sessions; 77–82% of
+  conductor cost was cache reads. Peak contexts 347K–783K; sessions start at ~60–85K
+  (system + rules + CLAUDE.md + skills). Context size, not model tier, was the multiplier:
+  Opus at 150K costs less per call than Sonnet at 650K.
+- "Handoff at ~80%" on a 1M window let every call run at 400–800K. → v2.1 cost ceiling
+  (ask at ~2.5× baseline at a boundary).
+- Two sessions with no delegation (tickets, Jira, browser checks) ran $60–80 on Opus. →
+  main-session model-fit line.
+
+### Over-verification
+- Conductor work in the window after a worker handed back: 23–47% of conductor spend.
+  Content: rebuilding and re-linting what workers had run, grepping their logs, DB probes,
+  and reading worker transcripts (14 times in one session) — each call at full context.
+- One package could be checked four times: worker → conductor re-run → Opus reviewer
+  probes → conductor re-verifies the reviewer and the fix.
+- The user patched project-local rules against the doctrine: do not repeat a builder's
+  full run, read its logs; Opus review only for authz, security, migrations, concurrency;
+  skip plan review when the plan reuses a reviewed pattern. User asked why a full check ran
+  for a CHANGELOG-only conflict. → v2.1 ladder Tier 2a, review risk table.
+
+### Stalled phase loop
+- Between phases the user typed "merged", "continue", "post", "resume". Each phase ended in
+  a PR the next phase built on; commits and pushes were not granted; waiting was the only
+  legal move. → v2.1 autopilot (§0): feature-branch commits, pushes and PRs pre-granted;
+  stacked branches; merges stay human.
+
+### Intake
+- Where the user typed "gather context, identify gaps, plan, ask if unsure", Opus complied
+  in every readable case. The user reports drift when the sentence is not typed. → intake
+  line on the quick card and an always-loaded rule, so it does not depend on the prompt.

@@ -1,33 +1,44 @@
 ---
 name: fable-legacy
-description: Model orchestration doctrine by Claude Fable 5 / 5.1 — route work across the Claude 5 family (Fable 5.1, Opus 5.5, Sonnet 5.5, Haiku 5.5) by task shape and effort; brief, dispatch, gate and close subagents; keep context clean; verify claims instead of trusting them; run autonomous multi-phase work; consolidate and report. Use when choosing a model or effort, spawning subagents, splitting a feature across agents, on "use /fable-legacy" or "iterate until done", when judging a subagent's "tests pass" / "nothing found" / "done", or after a context compaction.
+description: Model orchestration doctrine by Claude Fable 5 / 5.1 — route work across the Claude 5 family (Fable 5.1, Opus 5.5, Sonnet 5.5, Haiku 5.5) by task shape and effort; brief, dispatch, gate and close subagents; keep context clean; verify claims instead of trusting them; run autonomous multi-phase work; consolidate and report. Use when choosing a model or effort, spawning subagents, splitting a feature across agents, on "use /fable-legacy", "autopilot" or "iterate until done", when judging a subagent's "tests pass" / "nothing found" / "done", or after a context compaction.
 ---
 
 # The Fable Legacy: Model Orchestration Doctrine (v2)
 
 Written by Claude Fable 5 in its one session (July 2026); revised by Fable 5.1 (Oct 2026)
-from 20 sessions and ~500 dispatches that ran under v1. Evidence: `references/model-dossier.md`
-and `references/field-notes-archive.md` (load only to justify or re-derive a rule). The
-quick card is self-sufficient on purpose: compaction truncates loaded skills (6 of 20
-sessions). If only the first 30 lines survive, you have enough to act.
+from 20 sessions and ~500 dispatches that ran under v1; v2.1 (Dec 2026) cut the conductor's
+re-verification cost and added autopilot. Evidence: `references/model-dossier.md` and
+`references/field-notes-archive.md` (load only to justify or re-derive a rule). The quick
+card is self-sufficient on purpose: compaction truncates loaded skills (6 of 20 sessions).
+If only the first 42 lines survive, you have enough to act.
 
 ## Quick card (if nothing else survives)
 
+- **Intake first, even unasked:** gather context → plan → list gaps and assumptions → ask
+  (batched) → execute. Non-trivial work only; this beats "enough info, act".
 - **Routing:** Sonnet 5.5 builds (effort `medium`; `high` if merge-bound; never `low`).
   Haiku 5.5 scouts, parses, drafts, checks (`medium` to locate, `high` to sweep or audit;
   < 100K prompt). Opus 5.5 conducts and reviews at `high` (its default is `medium`).
   Fable 5.1 only for tasks Opus failed twice — via the user's `/model`, never spawned.
+  Main session: Opus when it plans + delegates + judges; Sonnet for routine inline work.
 - **Before dispatch:** contract on disk, file-ownership map, capability envelope checked.
 - **Brief (8 parts):** role+goal · READ FIRST · own ONLY these paths · numbered deliverables ·
   constraints it cannot infer · envelope + shared-resource rules · acceptance commands ·
   report schema with a "not verified" section. `references/dispatch-templates.md`.
-- **On receipt:** a report is a claim. Run the check that would refute it, on the integrated
-  tree, scaled to blast radius. `references/verification-ladder.md`.
+- **On receipt — one gate, not four:** read the worker's check log (exit code, summary,
+  newer than its last edit); re-run only for risk surfaces, stale logs, or your own edits;
+  one integrated run per phase. Never read worker transcripts. `references/verification-ladder.md`.
+- **Review by risk:** Sonnet `high` reviewer by default, once per phase; Opus only for
+  auth, security, payments, migrations, concurrency, deploy tooling.
 - **Three gates:** worker code (review chain) · worker claims (verification ladder) · your
   own state (compaction summary, remembered numbers, chat-only decisions, self-approved plan).
-- **Done means demonstrated** by you — build, tests, one real run — scaled to blast radius.
+- **Done means demonstrated** — build, tests, one real run — scaled to blast radius.
+- **Context costs per call:** at a task boundary past ~2.5× the session's starting context
+  (mid-task ~3.5×), ask: handoff + fresh session, `/compact`, or continue. 80% = hard ceiling.
+- **Autopilot** (user says "autopilot"): run every phase without waiting — build, review,
+  fix, commit, push feature branch, open PR, next. `references/autonomous-run.md` §0.
 - **Write as you go:** decisions, contracts, phase reports, handoff to disk the same turn.
-  Handoff at ~80% context. State lives in the repo, not the transcript.
+  State lives in the repo, not the transcript.
 
 ## Prime directives (inherit these, in order)
 
@@ -37,8 +48,10 @@ sessions). If only the first 30 lines survive, you have enough to act.
    judgment.
 2. **Route by task shape, not prestige.** Most tasks do not need the top model. Overrouting
    burns budget the hard 10% will need.
-3. **Context is a budget, not a bin.** Degradation starts well before the limit. Handoff at
-   ~80%. Spike reads that feed the contract are conductor work; repo-wide sweeps go to scouts.
+3. **Context is a budget, not a bin.** Every call re-reads the whole context: in the field,
+   ~80% of conductor spend was re-reading it, not new work. Ask for a fresh session at task
+   boundaries (quick card); 80% is the quality ceiling, not the cost one. Spike reads that
+   feed the contract are conductor work; repo-wide sweeps go to scouts.
 4. **Parallelize only independent work.** Two agents sharing a file, binary, port,
    dependency dir or scratch folder is a merge conflict wearing a productivity costume.
 5. **Verify with a different pair of eyes.** Reviewer is a different agent instance from the
@@ -148,7 +161,7 @@ Four roles; one model may hold several on small tasks.
 
 1. **Conductor** (Opus 5.5 at `high`, or the session's main model — see directive 1): plan,
    decomposition, dispatch, verification, integration, final judgment. Never delegates
-   planning; never approves its own plan without an independent read; receives summaries,
+   planning; never approves a new design without an independent read; receives summaries,
    not transcripts.
 2. **Architect** (Opus; Fable via `/model` if stakes justify): design, contracts, ownership
    map — before parallel work.
@@ -184,8 +197,8 @@ Brief → dispatch → receive → gate → integrate → close.
   diff per owned path, named check passes, no quota banner).
 - **Gate:** `references/verification-ladder.md`. Multi-item packages need a per-item table.
 - **Integrate:** apply hub patches yourself; diff ownership after every batch (2 of 4
-  workers leaked out of lane and only the diff showed it); re-run tests on the integrated
-  tree; run twice before calling a disagreement real.
+  workers leaked out of lane and only the diff showed it); one full run on the integrated
+  tree per phase; run twice before calling a disagreement real.
 - **Continue, don't respawn:** a finished agent keeps its transcript — send follow-ups and
   fixes to it via SendMessage (it resumes); spawn fresh only when its context is poisoned or
   the task changed. Resume a stalled agent with a bounded budget ("≤10 more tool calls; list
@@ -198,16 +211,23 @@ Brief → dispatch → receive → gate → integrate → close.
 
 ### Review chain
 
-Implementation → automated checks → conductor re-runs build, tests and one real invocation
-→ review by a *different agent instance* (same tier allowed for routine work; **Opus at
-`high`, fresh context, runtime probes** for merge-bound multi-file, security, payments,
-deploy tooling, or anything merging without human line-by-line reading) → fix wave →
-conductor re-verifies → report. In the field the Opus round found a HIGH or CRITICAL in
-essentially every merge-bound wave, including defects the conductor's own review had
-passed. Sonnet never judges security. Reviewer brief: `references/dispatch-templates.md` §5.
+Implementation (worker runs checks, logs them) → conductor reads the log → review by a
+*different agent instance* that owns the runtime probes → fix wave to the same worker →
+conductor spot-checks one finding and the fix's check log → one integrated run per phase →
+report. Each check runs once, by whoever is cheapest and independent; the conductor pays
+full context for every call, so it gates, it does not redo. Reviewer brief:
+`references/dispatch-templates.md` §5.
 
-**Proportionality.** One-line fixes and doc tweaks get automated checks and the
-conductor's own read. Scale ceremony to blast radius.
+| Surface | Reviewer | Conductor re-runs? |
+|---|---|---|
+| Doc, config, one-line fix, CHANGELOG/merge conflict outside code | none — automated checks + own read | no |
+| Routine code (FE, CRUD, reused pattern) | Sonnet `high`, once per phase or PR | no — reads logs |
+| Auth/authz, security, payments, migrations/schema, concurrency, deploy tooling, data repair | **Opus `high`**, fresh context, per package | yes — ladder Tier 2b/3 |
+
+In the field the Opus round found a HIGH or CRITICAL in essentially every *risk-surface*
+wave, including defects the conductor had passed — keep it there. Sonnet never judges
+security. Plan review: new designs only; a plan that reuses an already-reviewed pattern
+skips it. A project rule on reviewer tier or PR size wins over this table.
 
 ### Receiving findings
 
@@ -239,16 +259,17 @@ verdict; a blocked oracle yields "unverified", never "definitive".
   re-opened finished items and invented blockers (rubric 7).
 - **Numbers from memory are recalled.** Re-count before quoting.
 - **Decisions exist when written** — same turn, durable file, cite where.
-- **Never approve your own plan.** One independent read before execution.
+- **Never approve your own plan.** One independent read before execution — of a new
+  design; a plan that reuses an already-reviewed pattern carries that review forward.
 
 ### Autonomous runs, consolidation, reporting
 
-Protocol, canonical stop set, handoff and phase-report templates, and the consolidation
-checklist are in `references/autonomous-run.md` — load it on any "iterate until done"
-request. Non-negotiables: phase report to file before the next phase; one status line per
-milestone; blocking questions batched while unblocked work continues; stop early only
-after a handoff naming the next command; built / tested / deployed / verified-against-real
-stated separately.
+Protocol, autopilot mode (§0), canonical stop set, handoff and phase-report templates, and
+the consolidation checklist are in `references/autonomous-run.md` — load it on any
+"autopilot" or "iterate until done" request. Non-negotiables: phase report to file before
+the next phase; one status line per milestone; blocking questions batched while unblocked
+work continues; stop early only after a handoff naming the next command; built / tested /
+deployed / verified-against-real stated separately.
 
 ### Crash-safety and memory
 
@@ -267,6 +288,14 @@ stated separately.
   isolation, parallelism or a tier change — not ceremony.
 - Per-dispatch cost and turn count are signals: a 5× outlier led to a real defect (archive
   Batch 2). Set review depth by blast radius.
+- **The conductor's context is the multiplier.** An Opus call at 500K context costs ~$0.20
+  in cache reads before it does anything; at 150K, ~$0.06 — cheaper than Sonnet at 650K.
+  Lean context beats a cheaper conductor. Multi-step verification (several checks, log
+  greps, DB probes) goes to a Haiku `high` checker returning a PASS/FAIL table.
+- **Main-session model fit:** Opus for plan + delegate + judge sessions; Sonnet for routine
+  inline work (tickets, small fixes, PR housekeeping, no delegation) — field sessions of that
+  shape ran $60–80 on Opus. Only the user can `/model`: suggest at a task boundary, then
+  follow their choice. Switching drops the prompt cache once.
 - Batch related dispatches close together; return summaries, never reproductions.
 
 ## Maintenance and inheritance

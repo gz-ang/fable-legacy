@@ -28,8 +28,10 @@ below is for anything whose answer will be acted on.
    denied, stop and report — never infer contents. Shared-resource rules: own scratch dir,
    own port/HOME, kill only PIDs you started (never by name), no dependency installs, do not
    rebuild a binary something else is running.
-7. **Numbered acceptance commands** — exact, runnable. "If blocked twice on the same point,
-   stop and report the failure trail — do not improvise around the contract."
+7. **Numbered acceptance commands** — exact, runnable, each with its output teed to a log
+   at a path you name (`<logs>/<package>-<check>.log`, exit code on the last line). The
+   conductor gates by reading these logs, not by re-running. "If blocked twice on the same
+   point, stop and report the failure trail — do not improvise around the contract."
 8. **Report schema** (below).
 
 Common report schema (all templates end with this):
@@ -109,13 +111,13 @@ Both directories existed; so did five unmigrated surfaces. One Conductor oracle
 > are silent — never fill gaps with plausible guesses. Numbers tagged measured / published.
 > + report schema.
 
-## 5. Review   (model: opus, effort: high for architecture/security/deploy; sonnet medium for routine. Must differ from the implementer. Merge-bound / multi-file / security-touching work only — one-line fixes get the Conductor's own read)
+## 5. Review   (model: sonnet, effort: high — senior dev/QA, once per phase or PR; opus high for auth, security, payments, migrations, concurrency, deploy tooling. Must differ from the implementer. Trivia gets the Conductor's own read. The reviewer owns the runtime probes; the conductor does not repeat them)
 
 > Review [commit range / files] implemented against this contract: [acceptance criteria].
 > You have fresh context by design — do not ask the implementer; if the code needs
 > explaining, that is a finding. Read-only: do not modify files.
-> Run the build, tests and these probes yourself: [commands]. State what you verified
-> by running vs by reading.
+> Run the build, tests and these probes yourself: [commands], teeing each to
+> [logs path]. State what you verified by running vs by reading.
 > Report findings ranked by severity, each as file:line + scenario (input/state → wrong
 > outcome) + concrete fix. An empty category must say what was checked to earn it.
 > + report schema.
