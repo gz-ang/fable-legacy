@@ -14,6 +14,9 @@ the skill: the skill is `SKILL.md` plus `references/`.
 - Sync = copy `SKILL.md` and `references/` into both, then `diff -rq` all three. Field
   notes appended in an installed copy during a session must be merged back here before
   the next edit (the store ran ahead of the repo once).
+- The store is a local git repo: commit the fable-legacy files there too. If the Alethia
+  disk is mounted, `git -C ~/dotfiles/claude push alethia main` updates its store, and
+  Alethia's bare `.claude/skills/fable-legacy/` (a real folder) needs the same copy + diff.
 - `*.bak` files are git-ignored; the maintenance protocol asks for one before any
   wholesale rewrite.
 - Keep the first ~40 lines of `SKILL.md` self-sufficient: compaction truncates loaded

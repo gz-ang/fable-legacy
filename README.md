@@ -46,7 +46,7 @@ dispatch moments — so it costs roughly one description line per session until 
 | `SKILL.md` | on invocation | The doctrine: directives, routing rules, playbook |
 | `references/dispatch-templates.md` | before writing a worker prompt | The 8-part brief and delegation prompts for six task shapes, with a worked example |
 | `references/verification-ladder.md` | when a report arrives | Trust tiers by cost of a miss, hallucination tells, an oracle catalogue, provenance tags |
-| `references/autonomous-run.md` | on "iterate until done" requests | Phase loop, stop set, handoff and phase-report templates, consolidation checklist |
+| `references/autonomous-run.md` | on "autopilot" or "iterate until done" requests | Autopilot mode, phase loop, context ceiling, stop set, handoff and phase-report templates, consolidation checklist |
 | `references/judgment-rubrics.md` | when a weak model faces a hard call alone | Eight judgment calls made executable, each with a do/don't |
 | `references/model-dossier.md` | to justify or re-derive a routing decision | Current and prior-generation specs, behavioral notes, benchmarks, field record, field notes |
 | `references/field-notes-archive.md` | never automatically | Verbatim incident records behind the rules — read when evolving the doctrine, not when dispatching |

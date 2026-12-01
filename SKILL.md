@@ -136,7 +136,8 @@ chunked meaningfully, Sonnet at `medium`. "Find ALL X" with an expensive miss: t
 scouts, different strategies, one message.
 
 **Escalate to Opus** for: architecture with long blast radius; security-sensitive surfaces
-(auth, payments, input handling, deploy tooling); review of merge-bound multi-file work; a
+(auth, payments, input handling, deploy tooling); review of risk-surface work (review-chain
+table — routine merge-bound review is Sonnet `high`); a
 contradiction that survived one reconciliation; a package whose sharpened Sonnet retry
 also failed.
 
