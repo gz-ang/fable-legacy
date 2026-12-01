@@ -20,6 +20,11 @@ committing or pushing was not granted, so the conductor's only legal move was to
   local commits on feature branches; pushing those branches (own name, never a base);
   opening PRs; stacked branches when phase N+1 depends on unmerged phase N; responding to CI
   failures on its own PRs.
+- **Git rules still bind** (user/global/project git rules win over this section): check the
+  commit identity and `gh` account for the repo once at entry; cut every branch, stacked
+  ones included, with `--no-track` from its real base (a stacked PR targets its parent
+  branch; retarget after the parent merges); push only with `-u origin HEAD`; PR titles and
+  bodies carry no agent attribution and are written for a reader with only the repo.
 - **Never granted:** approving or merging any PR, pushing to a base branch (`main`,
   `develop`, `release/*`), deploys, production data, installs, destructive steps (stop set
   2, 4, 5 still stop).
