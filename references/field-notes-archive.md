@@ -269,3 +269,12 @@ second project. Costs are transcript usage × list price (`measured`), not billi
 - Where the user typed "gather context, identify gaps, plan, ask if unsure", Opus complied
   in every readable case. The user reports drift when the sentence is not typed. → intake
   line on the quick card and an always-loaded rule, so it does not depend on the prompt.
+
+### What reaches a worker (probed 2026-12-02)
+- Generic and custom-type workers both quoted the user's rules files and profile/project
+  `CLAUDE.md` verbatim — as of session start: a rule edited mid-session was absent until
+  the session restarted. Generic workers saw the skill list (names only); a custom agent
+  type saw no skills. No worker had any skill body. → dispatch-templates item 5: paste the
+  binding lines; at most 1–2 reference paths for domain jobs.
+- A worker over-commented with the comment rule already in its context — compliance, not
+  reach. → reviewer brief checks comments explicitly.

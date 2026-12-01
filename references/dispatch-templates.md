@@ -23,6 +23,12 @@ below is for anything whose answer will be acted on.
 5. **Constraints you cannot infer** — toolchain path, conventions, permissions already
    granted, runtime caps, decisions already made, items out of scope. "Return facts, not
    questions."
+   **Standards that bind this package:** workers load rules and `CLAUDE.md` (as of session
+   start) but not skill bodies, and custom agent types cannot load skills at all. Paste the
+   2–5 skill or project lines that apply (~100–200 tokens) — default. For a domain job
+   (security review, FE build) add at most 1–2 reference files by full path (~1–4K tokens
+   each). Never "load <skill>" or a skill router: the whole store is ~26K tokens, half a
+   worker's starting context, and the router holds no rules.
 6. **Capability envelope** — what you can reach: tools, directories inside scope, network,
    credentials. First action for any resource outside the working dir: confirm access; if
    denied, stop and report — never infer contents. Shared-resource rules: own scratch dir,
@@ -120,6 +126,8 @@ Both directories existed; so did five unmigrated surfaces. One Conductor oracle
 > [logs path]. State what you verified by running vs by reading.
 > Report findings ranked by severity, each as file:line + scenario (input/state → wrong
 > outcome) + concrete fix. An empty category must say what was checked to earn it.
+> Also check new comments against the comment rule: WHY-only, one line, no narration or
+> change history, `TEMP(YYYY-MM-DD)` dated (`check-temp-comments.sh` if present).
 > + report schema.
 
 ## 6. Verify / QA attack   (model: sonnet, effort: high; opus when the surface is security or money)
